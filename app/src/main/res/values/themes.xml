@@ -1,0 +1,19 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.SelfImprovementApp" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <item name="android:windowBackground">@color/cp_black</item>
+        <item name="android:statusBarColor">@color/cp_black</item>
+
+    </style>
+
+    <style name="CyberpunkDialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@color/cp_black</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:colorAccent">@color/cp_neon_cyan</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColorPrimary">@color/cp_neon_cyan</item>
+    </style>
+
+    <style name="Theme.SelfImprovementApp" parent="Base.Theme.SelfImprovementApp" />
+</resources>

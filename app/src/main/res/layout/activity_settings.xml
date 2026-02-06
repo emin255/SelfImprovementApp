@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cp_black"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=">_ SYSTEM_CONFIGURATION"
+        android:textColor="@color/cp_neon_yellow"
+        android:fontFamily="@font/orbitron_bold"
+        android:textSize="20sp"
+        android:layout_marginBottom="24dp"/>
+
+    <EditText android:id="@+id/etWeight" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColorHint="#AAAAAA"
+        android:hint="Ağırlık (kg)" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
+
+        android:inputType="numberDecimal" android:layout_marginBottom="12dp" />
+
+    <EditText android:id="@+id/etHeight" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColorHint="#AAAAAA"
+        android:hint="Boy (cm)" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
+        android:inputType="number" android:layout_marginBottom="12dp" />
+
+    <EditText android:id="@+id/etAge" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColorHint="#AAAAAA"
+        android:hint="Yaş" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
+        android:inputType="number" android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MANUAL_CALORIE_OFFSET (Senin ekstran)"
+        android:textColor="@color/cp_gray_light"
+        android:textSize="12sp" />
+
+    <EditText android:id="@+id/etOffset" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColorHint="#AAAAAA"
+        android:hint="Örn: 300 veya 500" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_yellow"
+        android:inputType="number" android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnSaveProfile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="UPDATE_CORE_SYSTEM"
+        android:backgroundTint="@color/cp_neon_yellow"
+        android:textColor="@color/cp_black"
+        android:fontFamily="@font/orbitron_bold" />
+
+</LinearLayout>

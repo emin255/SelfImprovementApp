@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/cp_dialog_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=">_ MANUAL_FUEL_ENTRY"
+        android:textColor="@color/cp_neon_pink"
+        android:fontFamily="@font/orbitron_bold"
+        android:textSize="18sp" />
+
+    <EditText android:id="@+id/etManualName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Besin Adı" android:textColorHint="#AAAAAA" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_pink" />
+    <EditText android:id="@+id/etManualKcal" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Kalori (kcal)" android:inputType="numberDecimal" android:textColorHint="#AAAAAA" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_pink" />
+    <EditText android:id="@+id/etManualP" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Protein (g)" android:inputType="numberDecimal" android:textColorHint="#AAAAAA" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_pink" />
+    <EditText android:id="@+id/etManualC" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Karb (g)" android:inputType="numberDecimal" android:textColorHint="#AAAAAA" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_pink" />
+    <EditText android:id="@+id/etManualF" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Yağ (g)" android:inputType="numberDecimal" android:textColorHint="#AAAAAA" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_pink" />
+
+    <Button
+        android:id="@+id/btnSaveManual"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:backgroundTint="@color/cp_neon_pink"
+        android:text="INJECT_DATA"
+        android:textColor="@color/cp_black"
+        android:fontFamily="@font/orbitron_bold" />
+</LinearLayout>

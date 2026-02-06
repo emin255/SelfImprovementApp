@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="cp_background">#0D0D0D</color> <color name="cp_neon_yellow">#F3E600</color> <color name="cp_neon_cyan">#00F0FF</color>   <color name="cp_neon_pink">#FF003F</color>   <color name="cp_card_bg">#1A1A1A</color>
+    <color name="cp_black">#0D0D0D</color>
+    <color name="cp_gray_dark">#1A1A1A</color>
+    <color name="cp_gray_light">#404040</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
