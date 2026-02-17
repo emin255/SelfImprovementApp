@@ -27,9 +27,11 @@ import java.util.Map;
 
 public class MainActivity extends AppCompatActivity implements android.hardware.SensorEventListener{
     WorkoutDBHelper db;
+    private UserProfile cachedProfile;
     private SensorManager sensorManager;
     private int stepsAtStartOfDay; // Gün başında kaydedilen değer
     private String lastSaveDate; // Son kaydedilen tarih (gg/aa/yyyy)
+
     private int currentSteps;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +57,8 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
     @Override
     protected void onResume() {
         super.onResume();
+        cachedProfile = db.getProfileData();
+        currentSteps = db.getLatestTotalSteps();
         refreshDashboard(); // Ekran her öne geldiğinde verileri tazele
         Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if (stepSensor != null) {
@@ -76,59 +80,65 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
-            currentSteps = (int) event.values[0];
+            int totalSensorSteps = (int) event.values[0];
+            currentSteps = totalSensorSteps; // KRİTİK: currentSteps'i güncelle!
+
             String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date());
 
-            // Yeni bir güne geçildiyse veya ilk kez açılıyorsa
+            // 1. GÜN BAŞLANGICI KONTROLÜ
             if (lastSaveDate.isEmpty() || !lastSaveDate.equals(today)) {
-                // Dünkü toplamı başlangıç noktası olarak al
-                int baseline = db.getLatestTotalSteps();
-
-                // Eğer DB'de hiç kayıt yoksa (ilk kurulum), o anki sensör değerini baz al
-                if (baseline == 0) baseline = currentSteps;
-
-                saveStepData(baseline); // SharedPreferences ve lastSaveDate güncellenir
+                stepsAtStartOfDay = totalSensorSteps;
+                lastSaveDate = today;
+                saveStepData(stepsAtStartOfDay, today); // 2 parametreli metot çağırdın
             }
 
-            // Mevcut toplamı sürekli veritabanına yedekle (Uygulama çökerse veri kaybolmasın)
-            db.updateStepLog(today, currentSteps);
+            // 2. HESAPLAMA
+            int stepsToday = totalSensorSteps - stepsAtStartOfDay;
+            if (stepsToday < 0) {
+                stepsAtStartOfDay = totalSensorSteps;
+                stepsToday = 0;
+                saveStepData(stepsAtStartOfDay, today);
+            }
 
-            refreshDashboard();
+            // 3. GÜNCELLEME
+            db.updateStepLog(today, stepsToday);
+            refreshDashboard(); // Parametresiz çağır, o zaten currentSteps'i kullanacak
         }
     }
     private void refreshDashboard() {
         Map<String, Double> nutrients = db.getTodayNutrients();
         double kcal = nutrients.getOrDefault("kcal", 0.0);
         double protein = nutrients.getOrDefault("protein", 0.0);
-
+        double currentWeight = cachedProfile.weight;
+        int proteinTarget = (calculateProteinTarget(currentWeight,cachedProfile.goal));
         // 1. ADIM HESABI
         int todaySteps = currentSteps - stepsAtStartOfDay;
         if (todaySteps < 0) todaySteps = 0;
 
         // 2. UI ELEMANLARINI BAĞLA
         ProgressBar pbKcal = findViewById(R.id.pbKcal);
-        ProgressBar pbSteps = findViewById(R.id.pbSteps); // BU EKSİKTİ
+        ProgressBar pbSteps = findViewById(R.id.pbSteps);
         ProgressBar pbProtein = findViewById(R.id.pbProtein);
 
         TextView tvKcal = findViewById(R.id.tvKcalLabel);
-        TextView tvSteps = findViewById(R.id.tvStepCountLabel); // BU EKSİKTİ
+        TextView tvSteps = findViewById(R.id.tvStepCountLabel);
         TextView tvProtein = findViewById(R.id.tvProteinLabel);
 
         // 3. KALORİ HEDEFİ (Adıma göre dinamik)
         int dynamicCalorieTarget = db.getDailyCalorieTarget(todaySteps);
         pbKcal.setMax(dynamicCalorieTarget);
         pbKcal.setProgress((int) kcal);
-        tvKcal.setText(String.format("KCAL: %.0f / %d", kcal, dynamicCalorieTarget));
+        tvKcal.setText(String.format(Locale.getDefault(),"KCAL: %.0f / %d", kcal, dynamicCalorieTarget));
 
         // 4. ADIM BARINI GÜNCELLE (ASIL ÇÖZÜM BURASI)
-        pbSteps.setMax(10000); // Hedef 10k
+        pbSteps.setMax(20000); // Hedef 20k
         pbSteps.setProgress(todaySteps);
-        tvSteps.setText(String.format(">_ STEPS: %d / 10000", todaySteps));
+        tvSteps.setText(String.format(Locale.getDefault(),">_ STEPS: %d / 20000", todaySteps));
 
         // 5. PROTEİN GÜNCELLE
-        pbProtein.setMax(180);
         pbProtein.setProgress((int) protein);
-        tvProtein.setText(String.format("PROTEIN: %.1f / 180g", protein));
+        pbProtein.setMax(proteinTarget);
+        tvProtein.setText(String.format(Locale.getDefault(),"PROTEIN: %.1f / %d g", protein,proteinTarget));
 
         // 6. RECAP
         String finalSummary = db.getRecentWorkoutSummary();
@@ -142,15 +152,15 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         lastSaveDate = prefs.getString("lastDate", "");
     }
 
-    private void saveStepData(int startSteps) {
+    private void saveStepData(int startSteps, String date) {
         android.content.SharedPreferences prefs = getSharedPreferences("StepPrefs", MODE_PRIVATE);
         android.content.SharedPreferences.Editor editor = prefs.edit();
-        // ANAHTAR: "stepsAtStart"
         editor.putInt("stepsAtStart", startSteps);
-        editor.putString("lastDate", new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date()));
+        editor.putString("lastDate", date);
         editor.apply();
 
         stepsAtStartOfDay = startSteps;
+        lastSaveDate = date;
     }
     private void drawStepGraph() {
         LinearLayout container = findViewById(R.id.llGraphContainer);
@@ -219,5 +229,14 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         } catch (Exception e) {
             return "??";
         }
+    }
+    public int calculateProteinTarget(double weight, String goal) {
+        double multiplier;
+        switch (goal.toLowerCase()) {
+            case "cutting": multiplier = 2.3; break;
+            case "bulk":    multiplier = 1.8; break;
+            default:        multiplier = 2.0; break; // Maintenance
+        }
+        return (int) (weight * multiplier);
     }
 }

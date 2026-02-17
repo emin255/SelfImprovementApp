@@ -29,7 +29,42 @@
     <EditText android:id="@+id/etAge" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColorHint="#AAAAAA"
         android:hint="Yaş" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
         android:inputType="number" android:layout_marginBottom="12dp" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=">_ SELECT_OBJECTIVE"
+        android:textColor="@color/white" />
 
+    <RadioGroup
+        android:id="@+id/rgGoal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/rbBulk"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="BULK"
+            android:textColor="@color/white" />
+
+        <RadioButton
+            android:id="@+id/rbCut"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="CUT"
+            android:textColor="@color/white" />
+
+        <RadioButton
+            android:id="@+id/rbMain"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="MAINTENANCE"
+            android:textColor="@color/white" />
+    </RadioGroup>
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -23,22 +23,39 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
     }
 
     private WorkoutDBHelper(Context context) {
-        super(context, "WorkoutPlanner.db", null, 5);
+        super(context, "WorkoutPlanner.db", null, 6);
     }
     // Veritabanına profil kaydetme/güncelleme
-    public void updateProfile(double w, double h, int age, double multiplier, int offset) {
+    public void updateProfile(double w, double h, int age, double multiplier, int offset,String goal) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues v = new ContentValues();
-        v.put("id", 1); // Tek kullanıcı
+        v.put("id", 1);
         v.put("weight", w);
         v.put("height", h);
         v.put("age", age);
         v.put("activity_multiplier", multiplier);
         v.put("manual_offset", offset);
+        v.put("goal",goal);
         db.replace("profile", null, v);
         db.close();
     }
+    public UserProfile getProfileData() {
+        UserProfile p = new UserProfile(); // Java tarafındaki nesne
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM profile WHERE id = 1", null);
 
+        if (cursor.moveToFirst()) {
+            // SQL'den gelen veriyi Class içine dolduruyoruz
+            p.weight = cursor.getDouble(cursor.getColumnIndexOrThrow("weight"));
+            p.height = cursor.getDouble(cursor.getColumnIndexOrThrow("height"));
+            p.age = cursor.getInt(cursor.getColumnIndexOrThrow("age"));
+            p.multiplier = cursor.getDouble(cursor.getColumnIndexOrThrow("activity_multiplier"));
+            p.offset = cursor.getInt(cursor.getColumnIndexOrThrow("manual_offset"));
+            p.goal = cursor.getString(cursor.getColumnIndexOrThrow("goal"));
+        }
+        cursor.close();
+        return p; // Artık Map değil, UserProfile nesnesi dönüyor
+    }
     @Override
     public void onCreate(SQLiteDatabase db) {
         // 1. Beslenme Tabloları
@@ -70,7 +87,8 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
                 "height REAL, " +
                 "age INTEGER, " +
                 "activity_multiplier REAL, " +
-                "manual_offset INTEGER)");
+                "manual_offset INTEGER,"+
+                "goal TEXT)");
     }
 
     @Override
@@ -79,7 +97,7 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS workout_logs");
         db.execSQL("DROP TABLE IF EXISTS exercise_data");
         db.execSQL("DROP TABLE IF EXISTS step_logs");
-        onCreate(db);
+        db.execSQL("DROP TABLE IF EXISTS profile");
         onCreate(db);
     }
     public void saveTemplate(String templateName, ArrayList<String> exercises) {
@@ -332,14 +350,30 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         Cursor c = db.rawQuery("SELECT * FROM profile WHERE id = 1", null);
 
         int baseTarget = 2500; // Eğer profil boşsa rasyonel varsayılan değer
-
+        int goalAdjustment = 0;
         if (c.moveToFirst()) {
             double w = c.getDouble(c.getColumnIndexOrThrow("weight"));
             double h = c.getDouble(c.getColumnIndexOrThrow("height"));
             int age = c.getInt(c.getColumnIndexOrThrow("age"));
             double mult = c.getDouble(c.getColumnIndexOrThrow("activity_multiplier"));
             int offset = c.getInt(c.getColumnIndexOrThrow("manual_offset"));
-
+            String goal = c.getString(c.getColumnIndexOrThrow("goal"));
+            if(goal != null){
+                switch (goal.toLowerCase()){
+                    case "bulk":
+                        // Kas kazanımı için enerji fazlası (Pozitif Azot Dengesi)
+                        goalAdjustment = 400;
+                        break;
+                    case "cutting":
+                        // Yağ yakımı için enerji açığı
+                        goalAdjustment = -500;
+                        break;
+                    default:
+                        // Korumak (Maintenance) için 0 kalır
+                        goalAdjustment = 0;
+                        break;
+                }
+            }
             // Mifflin-St Jeor Formülü (BMR)
             double bmr = (10 * w) + (6.25 * h) - (5 * age) + 5;
 
@@ -351,6 +385,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         // ADIM BONUSU: Her 1000 adım yaklaşık 40 kcal yakar. (0.04 katsayısı)
         int bonusCalories = (int) (steps * 0.04);
 
-        return baseTarget + bonusCalories;
+        return baseTarget + bonusCalories + goalAdjustment;
     }
 }
