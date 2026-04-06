@@ -7,73 +7,182 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=">_ FUEL_STATION"
-        android:textColor="@color/cp_neon_cyan"
-        android:fontFamily="@font/orbitron_bold"
-        android:textSize="24sp"
-        android:layout_marginBottom="16dp"/>
-
+    <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_marginBottom="14dp">
 
-        <EditText
-            android:id="@+id/etFoodSearch"
-
+        <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="NET_SEARCH: 100g Chicken..."
-            android:backgroundTint="@color/cp_neon_cyan"
-            android:textColor="@color/white"
-            android:textColorHint="#AAAAAA"
-            android:fontFamily="monospace" />
+            android:fontFamily="@font/orbitron_bold"
+            android:text=">_ FUEL_STATION"
+            android:textColor="@color/cp_neon_cyan"
+            android:textSize="22sp" />
 
         <Button
-            android:id="@+id/btnSearchFood"
+            android:id="@+id/btnGoToSaveFoodTemplate"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="RUN"
-            android:layout_marginStart="8dp"
+            android:layout_height="36dp"
             android:backgroundTint="@color/cp_neon_cyan"
-            android:textColor="@color/cp_black"
             android:fontFamily="@font/orbitron_bold"
+            android:text="KAYIT"
+            android:textColor="@color/cp_black"
+            android:textSize="11sp"
             app:cornerRadius="0dp" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btnQuickAdd"
+    <!-- SEARCH CARD -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="MANUAL_OVERRIDE"
-        android:backgroundTint="@color/cp_neon_pink"
-        android:textColor="@color/cp_black"
-        android:fontFamily="@font/orbitron_bold"
-        android:layout_marginTop="8dp"
-        app:cornerRadius="0dp"/>
-    <Button
-        android:id="@+id/btnDeleteLast"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="DELETE_LAST_INJECTION"
-        android:backgroundTint="#FF1744"
-        android:textColor="@color/white"
-        android:fontFamily="@font/orbitron_bold"
-        android:layout_marginTop="4dp"
-        app:cornerRadius="0dp"/>
+        app:cardBackgroundColor="@color/cp_gray_dark"
+        app:cardCornerRadius="0dp"
+        app:strokeColor="@color/cp_neon_cyan"
+        app:strokeWidth="1dp"
+        android:layout_marginBottom="10dp">
 
-    <androidx.cardview.widget.CardView
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etFoodSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/cp_neon_cyan"
+                    android:fontFamily="monospace"
+                    android:hint="NET_SEARCH: 100g Chicken..."
+                    android:textColor="@color/white"
+                    android:textColorHint="#888888"
+                    android:textSize="13sp"/>
+
+                <Button
+                    android:id="@+id/btnSearchFood"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/cp_neon_cyan"
+                    android:fontFamily="@font/orbitron_bold"
+                    android:text="RUN"
+                    android:textColor="@color/cp_black"
+                    android:textSize="11sp"
+                    app:cornerRadius="0dp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnQuickAdd"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/cp_neon_pink"
+                android:fontFamily="@font/orbitron_bold"
+                android:text="MANUAL_OVERRIDE"
+                android:textColor="@color/cp_black"
+                android:textSize="11sp"
+                app:cornerRadius="0dp" />
+
+            <Button
+                android:id="@+id/btnDeleteLast"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="#1A1A1A"
+                android:fontFamily="@font/orbitron_bold"
+                android:text="DELETE_LAST_INJECTION"
+                android:textColor="#FF1744"
+                android:textSize="10sp"
+                app:cornerRadius="0dp"
+                app:strokeColor="#FF1744"
+                app:strokeWidth="1dp"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- TEMPLATE ROW CARD -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/cp_gray_dark"
+        app:cardCornerRadius="0dp"
+        app:strokeColor="@color/cp_neon_yellow"
+        app:strokeWidth="1dp"
+        android:layout_marginBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <Spinner
+                android:id="@+id/spinnerFoodTemplates"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/portionEditText"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:hint="1.0"
+                android:inputType="numberDecimal"
+                android:textColor="@color/white"
+                android:textColorHint="#888888"
+                android:textSize="12sp"
+                android:backgroundTint="@color/cp_neon_yellow"
+                android:layout_marginStart="8dp"/>
+
+            <Button
+                android:id="@+id/btnDeleteTemplate"
+                android:layout_width="48dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/cp_gray_dark"
+                android:fontFamily="@font/orbitron_bold"
+                android:text="SİL"
+                android:textColor="@color/cp_neon_pink"
+                android:textSize="10sp"
+                app:cornerRadius="0dp"
+                app:strokeColor="@color/cp_neon_pink"
+                app:strokeWidth="1dp"/>
+
+            <Button
+                android:id="@+id/btnConfirmTemplate"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="@color/cp_neon_yellow"
+                android:fontFamily="@font/orbitron_bold"
+                android:text="KAYDET"
+                android:textColor="@color/cp_black"
+                android:textSize="10sp"
+                app:cornerRadius="0dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- DAILY SUMMARY CARD -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="20dp"
         app:cardBackgroundColor="@color/cp_gray_dark"
-        app:cardCornerRadius="0dp">
+        app:cardCornerRadius="0dp"
+        app:strokeColor="@color/cp_neon_yellow"
+        app:strokeWidth="1dp">
 
         <ScrollView
             android:layout_width="match_parent"
@@ -85,11 +194,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:padding="12dp"
+                android:padding="14dp"
                 android:text=">_ INITIALIZING_DATA_STREAM..."
                 android:textColor="@color/cp_neon_yellow"
-                android:textSize="14sp" />
+                android:textSize="13sp"
+                android:lineSpacingExtra="3dp"/>
         </ScrollView>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

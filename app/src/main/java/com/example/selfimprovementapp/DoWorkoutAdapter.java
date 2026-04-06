@@ -10,12 +10,15 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
+import java.util.Map;
 
 public class DoWorkoutAdapter extends RecyclerView.Adapter<DoWorkoutAdapter.ViewHolder> {
     private ArrayList<ExerciseEntry> entries;
+    private Map<String, String> lastSetHints;
 
-    public DoWorkoutAdapter(ArrayList<ExerciseEntry> entries) {
+    public DoWorkoutAdapter(ArrayList<ExerciseEntry> entries, Map<String, String> lastSetHints) {
         this.entries = entries;
+        this.lastSetHints = lastSetHints;
     }
 
     @NonNull
@@ -37,6 +40,15 @@ public class DoWorkoutAdapter extends RecyclerView.Adapter<DoWorkoutAdapter.View
         holder.name.setText(entry.name);
         holder.weight.setText(entry.weight > 0 ? String.valueOf(entry.weight) : "");
         holder.reps.setText(entry.reps > 0 ? String.valueOf(entry.reps) : "");
+
+        // Son antrenman hiniti — sadece ilk set satırında göster
+        String hint = lastSetHints != null ? lastSetHints.get(entry.name) : null;
+        if (hint != null) {
+            holder.tvLastSet.setVisibility(android.view.View.VISIBLE);
+            holder.tvLastSet.setText("LAST: " + hint);
+        } else {
+            holder.tvLastSet.setVisibility(android.view.View.GONE);
+        }
 
         // 3. YENİ DİNLEYİCİLERİ OLUŞTUR (Ağırlık için)
         holder.weightWatcher = new TextWatcher() {
@@ -78,7 +90,7 @@ public class DoWorkoutAdapter extends RecyclerView.Adapter<DoWorkoutAdapter.View
     public int getItemCount() { return entries.size(); }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView name;
+        TextView name, tvLastSet;
         EditText weight, reps;
         android.widget.ImageButton btnAddSet;
 
@@ -89,6 +101,7 @@ public class DoWorkoutAdapter extends RecyclerView.Adapter<DoWorkoutAdapter.View
         public ViewHolder(View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.tvExName);
+            tvLastSet = itemView.findViewById(R.id.tvLastSet);
             weight = itemView.findViewById(R.id.etWeight);
             reps = itemView.findViewById(R.id.etReps);
             btnAddSet = itemView.findViewById(R.id.btnAddSet);

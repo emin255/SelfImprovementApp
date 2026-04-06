@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cp_black"
+    android:orientation="vertical"
+    android:id="@+id/main"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:fontFamily="@font/orbitron_bold"
+        android:text=">_ TEMPLATE_FORGE"
+        android:textColor="@color/cp_neon_cyan"
+        android:textSize="24sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="[ ISIM ]"
+        android:textColor="@color/cp_neon_yellow"
+        android:textSize="12sp"
+        android:fontFamily="monospace" />
+    <EditText
+        android:id="@+id/etTemplateName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:backgroundTint="@color/cp_neon_cyan"
+        android:fontFamily="monospace"
+        android:hint="örn. TAVUK PILAV"
+        android:textColor="@color/white"
+        android:textColorHint="#666666" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="[ ENERJI_DEĞERİ (KCAL) ]"
+        android:textColor="@color/cp_neon_yellow"
+        android:textSize="12sp"
+        android:fontFamily="monospace" />
+    <EditText
+        android:id="@+id/etTemplateKcal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:backgroundTint="@color/cp_neon_cyan"
+        android:fontFamily="monospace"
+        android:inputType="number"
+        android:textColor="@color/white" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="4dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="[ PROTEİN ]"
+                android:textColor="@color/cp_neon_pink"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+            <EditText
+                android:id="@+id/etTemplateProtein"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/cp_neon_pink"
+                android:fontFamily="monospace"
+                android:inputType="numberDecimal"
+                android:textColor="@color/white" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="4dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="[ KARBONHİDRAT ]"
+                android:textColor="@color/cp_neon_cyan"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+            <EditText
+                android:id="@+id/etTemplateCarb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/cp_neon_cyan"
+                android:fontFamily="monospace"
+                android:inputType="numberDecimal"
+                android:textColor="@color/white" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="[ YAĞ ]"
+                android:textColor="@color/cp_neon_yellow"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+            <EditText
+                android:id="@+id/etTemplateFat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/cp_neon_yellow"
+                android:fontFamily="monospace"
+                android:inputType="numberDecimal"
+                android:textColor="@color/white" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <Button
+        android:id="@+id/btnSaveTemplate"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:backgroundTint="@color/cp_neon_cyan"
+        android:fontFamily="@font/orbitron_bold"
+        android:text="VERİTABANINA_KAYDET"
+        android:textColor="@color/cp_black"
+        app:cornerRadius="0dp" />
+
+</LinearLayout>

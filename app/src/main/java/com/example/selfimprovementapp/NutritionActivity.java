@@ -1,18 +1,22 @@
 package com.example.selfimprovementapp;
 
 import android.app.Dialog;
+import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -21,14 +25,15 @@ import retrofit2.Response;
 
 public class NutritionActivity extends AppCompatActivity {
     WorkoutDBHelper db;
-
+    Button goToSaveFoodTemplateActivityButton;
+    Spinner spinnerTemplates;
+    Button btnConfirmTemplate,deleteTemplate;
+    EditText portionEditText;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_nutrition);
-
         db = WorkoutDBHelper.getInstance(this);
-
         findViewById(R.id.btnSearchFood).setOnClickListener(v -> {
             EditText et = findViewById(R.id.etFoodSearch);
             String query = et.getText().toString();
@@ -40,7 +45,11 @@ public class NutritionActivity extends AppCompatActivity {
             }
             updateDailySummary();
         });
-
+        goToSaveFoodTemplateActivityButton = findViewById(R.id.btnGoToSaveFoodTemplate);
+        goToSaveFoodTemplateActivityButton.setOnClickListener(v -> {
+            Intent intent = new Intent(NutritionActivity.this, SaveFoodTemplate.class);
+            startActivity(intent);
+        });
         findViewById(R.id.btnQuickAdd).setOnClickListener(v -> {
             showManualDialog();
         });
@@ -50,11 +59,70 @@ public class NutritionActivity extends AppCompatActivity {
             updateDailySummary();     // Ekranı tazele
             Toast.makeText(this, ">_ LAST_ENTRY_DELETED", Toast.LENGTH_SHORT).show();
         });
+        // Spinner ve Onay Butonunu Bağla
+        spinnerTemplates = findViewById(R.id.spinnerFoodTemplates);
+        btnConfirmTemplate = findViewById(R.id.btnConfirmTemplate);
+        deleteTemplate = findViewById(R.id.btnDeleteTemplate);
+
+        // Şablonları yükle
+        setupFoodTemplateSpinner();
+        // Enjekte (Ekleme) Butonu Mantığı
+        btnConfirmTemplate.setOnClickListener(v -> {
+            portionEditText = findViewById(R.id.portionEditText);
+            String portionInput = portionEditText.getText().toString().trim();
+            float multiplier = 1.0f; // Varsayılan değer (1 porsiyon)
+
+            if (!portionInput.isEmpty()) {
+                try {
+                    multiplier = Float.parseFloat(portionInput);
+
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, ">_ ERROR: INVALID_PORTION_SCALAR", Toast.LENGTH_SHORT).show();
+                }
+            }
+            String selected = spinnerTemplates.getSelectedItem().toString();
+            if (!selected.equals("Kayıtlı Şablon Seç...")) {
+                Cursor c = db.getFoodTemplateDetails(selected);
+                if (c.moveToFirst()) {
+                    db.logNutrition(
+                            c.getString(c.getColumnIndexOrThrow("food_name")) + " (x" + multiplier + ")",
+                            c.getDouble(c.getColumnIndexOrThrow("calories")) * multiplier,
+                            c.getDouble(c.getColumnIndexOrThrow("protein")) * multiplier,
+                            c.getDouble(c.getColumnIndexOrThrow("carbs")) * multiplier,
+                            c.getDouble(c.getColumnIndexOrThrow("fat")) * multiplier
+                    );
+                    updateDailySummary();
+                    Toast.makeText(this, ">_ TEMPLATE_INJECTED_SUCCESSFULLY", Toast.LENGTH_SHORT).show();
+                }
+                c.close();
+            } else {
+                Toast.makeText(this, ">_ SELECT_VALID_TEMPLATE", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        deleteTemplate.setOnClickListener(v -> {
+            // Spinner'da seçili olan ismi al
+            String selectedName = spinnerTemplates.getSelectedItem().toString();
+
+            // Varsayılan uyarı metni seçili değilse işlemi yap
+            if (!selectedName.equals("Kayıtlı Şablon Seç...")) {
+                // Veritabanından sil
+                db.deleteFoodTemplate(selectedName);
+
+                // Spinner'ı veritabanından güncel verilerle tekrar yükle
+                setupFoodTemplateSpinner();
+
+                Toast.makeText(this, ">_ DATA_PURGED: " + selectedName, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, ">_ ERROR: INVALID_TARGET_FOR_DELETION", Toast.LENGTH_SHORT).show();
+            }
+        });
         updateDailySummary();
+
     }
 
     private void fetchUsdaData(String query) {
-        String apiKey = "fOUQNJ4InedbYFbLUOYjuBa8JhkSQyvCgWEewZeR"; // Sadece bu yeterli
+        String apiKey = BuildConfig.USDA_API_KEY; // Sadece bu yeterli
 
         NutritionApi api = RetrofitClient.getClient().create(NutritionApi.class);
         api.searchFood(apiKey, query).enqueue(new Callback<UsdaResponse>() {
@@ -131,6 +199,14 @@ public class NutritionActivity extends AppCompatActivity {
         // updateDailySummary metodunun en sonuna ekle:
         Log.d("UI_CHECK", "TextView içeriği güncellendi mi? " + tvSummary.getText().length());
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Başka ekrandan (SaveFoodTemplate) geri dönüldüğünde listeyi tazele
+        setupFoodTemplateSpinner();
+    }
+
     private void showManualDialog() {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_manual_nutrition);
@@ -178,5 +254,12 @@ public class NutritionActivity extends AppCompatActivity {
             Log.e("FUEL_PARSER", "Miktar okunamadı, varsayılan 100g kullanılıyor.");
         }
         return 100.0; // Sayı bulunamazsa baz miktar 100g kabul edilir
+    }
+    private void setupFoodTemplateSpinner() {
+        List<String> names = db.getAllFoodTemplateNames();
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerTemplates.setAdapter(adapter);
     }
 }

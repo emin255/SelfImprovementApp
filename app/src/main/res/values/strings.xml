@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">SelfImprovementApp</string>
+    <string name="fuel_station"><![CDATA[>_ FUEL_STATION]]></string>
+    <string name="kayit">KAYIT</string>
+    <string name="daily_macro_sync"><![CDATA[>_ DAILY_MACRO_SYNC]]></string>
+    <string name="todo">TODO</string>
+    <string name="weekly_activity_report"><![CDATA[>_ WEEKLY_ACTIVITY_REPORT]]></string>
+    <string name="train">TRAIN</string>
+    <string name="steps_0_10000">STEPS: 0 / 10000</string>
 </resources>

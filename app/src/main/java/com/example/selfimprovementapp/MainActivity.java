@@ -1,23 +1,22 @@
 package com.example.selfimprovementapp;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
 import android.widget.LinearLayout;
-import android.util.Pair;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -25,7 +24,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity implements android.hardware.SensorEventListener{
+public class MainActivity extends AppCompatActivity{
     WorkoutDBHelper db;
     private UserProfile cachedProfile;
     private SensorManager sensorManager;
@@ -40,9 +39,13 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         setContentView(R.layout.activity_main);
         db = WorkoutDBHelper.getInstance(this);
 
-        // 1. Hafızadaki veriyi yükle
-        loadStepData();
-
+        Intent serviceIntent = new Intent(this, StepCounterService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+        checkPermissionsAndStartService();
         initButtons(); //
         drawStepGraph(); //
     }
@@ -60,50 +63,11 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         cachedProfile = db.getProfileData();
         currentSteps = db.getLatestTotalSteps();
         refreshDashboard(); // Ekran her öne geldiğinde verileri tazele
-        Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-        if (stepSensor != null) {
-            sensorManager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI);
-        }
     }
     @Override
     protected void onPause() {
         super.onPause();
         // Rasyonel bir kaynak yönetimi: Uygulama arka plandaysa sensörü dinlemeyi bırak
-        sensorManager.unregisterListener(this);
-    }
-
-    @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) {
-
-    }
-
-    @Override
-    public void onSensorChanged(SensorEvent event) {
-        if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
-            int totalSensorSteps = (int) event.values[0];
-            currentSteps = totalSensorSteps; // KRİTİK: currentSteps'i güncelle!
-
-            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(new java.util.Date());
-
-            // 1. GÜN BAŞLANGICI KONTROLÜ
-            if (lastSaveDate.isEmpty() || !lastSaveDate.equals(today)) {
-                stepsAtStartOfDay = totalSensorSteps;
-                lastSaveDate = today;
-                saveStepData(stepsAtStartOfDay, today); // 2 parametreli metot çağırdın
-            }
-
-            // 2. HESAPLAMA
-            int stepsToday = totalSensorSteps - stepsAtStartOfDay;
-            if (stepsToday < 0) {
-                stepsAtStartOfDay = totalSensorSteps;
-                stepsToday = 0;
-                saveStepData(stepsAtStartOfDay, today);
-            }
-
-            // 3. GÜNCELLEME
-            db.updateStepLog(today, stepsToday);
-            refreshDashboard(); // Parametresiz çağır, o zaten currentSteps'i kullanacak
-        }
     }
     private void refreshDashboard() {
         Map<String, Double> nutrients = db.getTodayNutrients();
@@ -145,22 +109,32 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         TextView tvWorkoutRecap = findViewById(R.id.tvMainWorkoutSummary);
         tvWorkoutRecap.setText(finalSummary);
     }
-    private void loadStepData() {
-        android.content.SharedPreferences prefs = getSharedPreferences("StepPrefs", MODE_PRIVATE);
-        // ANAHTAR: "stepsAtStart"
-        stepsAtStartOfDay = prefs.getInt("stepsAtStart", 0);
-        lastSaveDate = prefs.getString("lastDate", "");
+    private void checkPermissionsAndStartService() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { // Android 10+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                // İzin iste
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.ACTIVITY_RECOGNITION, Manifest.permission.POST_NOTIFICATIONS},
+                        100);
+            } else {
+                // İzin zaten var, servisi başlat
+                startStepService();
+            }
+        } else {
+            // Eski sürümlerde izin istemeye gerek yok
+            startStepService();
+        }
     }
 
-    private void saveStepData(int startSteps, String date) {
-        android.content.SharedPreferences prefs = getSharedPreferences("StepPrefs", MODE_PRIVATE);
-        android.content.SharedPreferences.Editor editor = prefs.edit();
-        editor.putInt("stepsAtStart", startSteps);
-        editor.putString("lastDate", date);
-        editor.apply();
-
-        stepsAtStartOfDay = startSteps;
-        lastSaveDate = date;
+    private void startStepService() {
+        Intent serviceIntent = new Intent(this, StepCounterService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
     }
     private void drawStepGraph() {
         LinearLayout container = findViewById(R.id.llGraphContainer);
@@ -177,10 +151,9 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
         }
         cursor.close();
 
-        for (int i = 1; i < dailyData.size(); i++) {
-            int stepsThatDay = dailyData.get(i).second - dailyData.get(i - 1).second;
-            if (stepsThatDay < 0) stepsThatDay = 0;
-            final int finalSteps = stepsThatDay;
+        for (int i = 0; i < dailyData.size(); i++) {
+            // DB'de zaten günlük adım sayısı tutuluyor, fark almaya gerek yok
+            final int finalSteps = Math.max(dailyData.get(i).second, 0);
 
             // 1. SÜTUN: Tüm alanı kaplayan dikey bir kutu
             LinearLayout column = new LinearLayout(this);
@@ -191,7 +164,7 @@ public class MainActivity extends AppCompatActivity implements android.hardware.
             column.setLayoutParams(colParams);
 
             // 2. ÇUBUK: Max yükseklik 70dp (Konteynır 120dp olduğu için güvenli)
-            int barHeightInDp = Math.min((finalSteps * 70 / 10000), 70);
+            int barHeightInDp = Math.min((finalSteps * 70 / 30000), 70);
             View bar = new View(this);
             int widthPx = (int) (20 * getResources().getDisplayMetrics().density); // 20dp genişlik
             int heightPx = (int) (barHeightInDp * getResources().getDisplayMetrics().density);

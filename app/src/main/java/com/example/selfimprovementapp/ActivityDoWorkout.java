@@ -8,6 +8,8 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ActivityDoWorkout extends AppCompatActivity {
     ArrayList<ExerciseEntry> exerciseEntries = new ArrayList<>();
@@ -28,10 +30,17 @@ public class ActivityDoWorkout extends AppCompatActivity {
 
         for (String n : names) exerciseEntries.add(new ExerciseEntry(n));
 
+        // Her hareket için son antrenmanın ilk setini çek
+        Map<String, String> lastSetHints = new HashMap<>();
+        for (String n : names) {
+            String hint = db.getLastFirstSet(n);
+            if (hint != null) lastSetHints.put(n, hint);
+        }
+
         RecyclerView rv = findViewById(R.id.rvDoWorkout);
         rv.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new DoWorkoutAdapter(exerciseEntries);
+        adapter = new DoWorkoutAdapter(exerciseEntries, lastSetHints);
         rv.setAdapter(adapter);
 
         // BİTİR BUTONU

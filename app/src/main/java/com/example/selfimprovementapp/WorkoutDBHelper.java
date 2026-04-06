@@ -11,6 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -23,7 +24,7 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
     }
 
     private WorkoutDBHelper(Context context) {
-        super(context, "WorkoutPlanner.db", null, 6);
+        super(context, "WorkoutPlanner.db", null, 7);
     }
     // Veritabanına profil kaydetme/güncelleme
     public void updateProfile(double w, double h, int age, double multiplier, int offset,String goal) {
@@ -37,10 +38,9 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         v.put("manual_offset", offset);
         v.put("goal",goal);
         db.replace("profile", null, v);
-        db.close();
     }
     public UserProfile getProfileData() {
-        UserProfile p = new UserProfile(); // Java tarafındaki nesne
+        UserProfile p = new UserProfile();
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT * FROM profile WHERE id = 1", null);
 
@@ -71,7 +71,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE IF NOT EXISTS nutrition_logs (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "food_name TEXT, calories REAL, protein REAL, carbs REAL, fat REAL, date TEXT)");
-
         // 2. Antrenman Tabloları
 
         db.execSQL("CREATE TABLE IF NOT EXISTS templates (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)");
@@ -89,8 +88,12 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
                 "activity_multiplier REAL, " +
                 "manual_offset INTEGER,"+
                 "goal TEXT)");
-    }
 
+        db.execSQL("CREATE TABLE IF NOT EXISTS foodTemplates (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "food_name TEXT, calories REAL, protein REAL, carbs REAL, fat REAL)");
+
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS nutrition_logs");
@@ -98,8 +101,53 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS exercise_data");
         db.execSQL("DROP TABLE IF EXISTS step_logs");
         db.execSQL("DROP TABLE IF EXISTS profile");
+        db.execSQL("DROP TABLE IF EXISTS foodTemplates");
         onCreate(db);
     }
+    public void saveFoodTemplate(String name, int kcal, int carb, int protein, int fat) {
+        SQLiteDatabase db = this.getWritableDatabase(); // Yazma işlemi için Writable şart
+        db.beginTransaction();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("food_name", name);
+            v.put("calories", kcal);
+            v.put("protein", protein);
+            v.put("carbs", carb);
+            v.put("fat", fat);
+
+            db.insert("foodTemplates", null, v); // Eksik olan kritik satır
+            db.setTransactionSuccessful(); // Transaction'ı onayla
+        } finally {
+            db.endTransaction();
+        }
+    }
+    public Cursor getAllFoodTemplates() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM foodTemplates ORDER BY food_name ASC", null);
+    }
+    // Spinner içinde listelemek için sadece isimleri döndürür
+    public List<String> getAllFoodTemplateNames() {
+        List<String> names = new ArrayList<>();
+        // "Şablon Seç" gibi bir varsayılan ibare eklemek kullanıcıyı yönlendirir
+        names.add("Kayıtlı Şablon Seç...");
+
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT food_name FROM foodTemplates ORDER BY food_name ASC", null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                names.add(cursor.getString(0));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return names;
+    }
+    // Seçilen isme göre yemeğin tüm besin değerlerini döndürür
+    public Cursor getFoodTemplateDetails(String templateName) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM foodTemplates WHERE food_name = ?", new String[]{templateName});
+    }
+
     public void saveTemplate(String templateName, ArrayList<String> exercises) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.beginTransaction(); // Güvenli işlem başlat
@@ -117,7 +165,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
-            db.close();
         }
     }
     public ArrayList<WorkoutTemplate> getAllTemplates() {
@@ -165,7 +212,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
             d.put("reps", entry.reps);
             db.insert("exercise_data", null, d);
         }
-        db.close();
     }
     public ArrayList<WorkoutLog> getWorkoutLogs() {
         ArrayList<WorkoutLog> logs = new ArrayList<>();
@@ -220,7 +266,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
 
         long result = db.insert("nutrition_logs", null, values);
         Log.d("FUEL_DB", "Kayıt sonucu (ID): " + result); // -1 ise tablo yok demektir
-        db.close();
     }
 
     public String getAllNutritionHistory() {
@@ -252,7 +297,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         // En büyük ID'ye sahip olan (yani en son eklenen) kaydı siliyoruz
         db.execSQL("DELETE FROM nutrition_logs WHERE id = (SELECT MAX(id) FROM nutrition_logs)");
-        db.close();
     }
 
     // Bugünün toplam protein ve kalorisini bir map olarak döndürür
@@ -275,7 +319,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         db.delete("template_exercises", "template_id = ?", new String[]{String.valueOf(templateId)});
         // 2. Sonra şablonun kendisini sileriz
         db.delete("templates", "id = ?", new String[]{String.valueOf(templateId)});
-        db.close();
     }
     public String getRecentWorkoutSummary() {
         StringBuilder sb = new StringBuilder();
@@ -316,7 +359,6 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         db.delete("exercise_data", "log_id = ?", new String[]{String.valueOf(logId)});
         // 2. Sonra antrenman ana kaydını (workout_logs) sil
         db.delete("workout_logs", "id = ?", new String[]{String.valueOf(logId)});
-        db.close();
     }
     // 1. Adım kaydını güncelle veya ekle
     public void updateStepLog(String date, int totalSteps) {
@@ -386,5 +428,29 @@ public class WorkoutDBHelper extends SQLiteOpenHelper {
         int bonusCalories = (int) (steps * 0.04);
 
         return baseTarget + bonusCalories + goalAdjustment;
+    }
+    // Bir hareketin en son yapıldığı antrenmandaki ilk setini döndürür (kg ve tekrar)
+    // Format: "80.0kg × 12" veya null (daha önce yapılmamışsa)
+    public String getLastFirstSet(String exerciseName) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.rawQuery(
+            "SELECT weight, reps FROM exercise_data " +
+            "WHERE name = ? AND log_id = (SELECT MAX(log_id) FROM exercise_data WHERE name = ?) " +
+            "ORDER BY id ASC LIMIT 1",
+            new String[]{exerciseName, exerciseName});
+        String result = null;
+        if (c.moveToFirst()) {
+            double weight = c.getDouble(0);
+            int reps = c.getInt(1);
+            result = weight + "kg × " + reps;
+        }
+        c.close();
+        return result;
+    }
+
+    public void deleteFoodTemplate(String name) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        // food_name kolonuna göre eşleşeni siler
+        db.delete("foodTemplates", "food_name = ?", new String[]{name});
     }
 }

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -7,8 +9,8 @@ android {
     compileSdk {
         version = release(36)
     }
-
     defaultConfig {
+        android.buildFeatures.buildConfig = true
         applicationId = "com.example.selfimprovementapp"
         minSdk = 24
         targetSdk = 36
@@ -16,6 +18,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // API KEY BURAYA
+        val props = Properties()
+        file("../local.properties").inputStream().use { props.load(it) }
+        buildConfigField("String", "USDA_API_KEY", "\"${props["USDA_API_KEY"]}\"")
     }
 
     buildTypes {

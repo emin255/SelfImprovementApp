@@ -1,43 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="12dp"
+    android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/tvExName"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="2"
-        android:text="Bench Press"
-        android:textStyle="bold" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvExName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bench Press"
+            android:textColor="@color/white"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:textSize="13sp"/>
+
+        <TextView
+            android:id="@+id/tvLastSet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="LAST: —"
+            android:textColor="@color/cp_neon_yellow"
+            android:fontFamily="monospace"
+            android:textSize="10sp"
+            android:layout_marginTop="2dp"
+            android:visibility="gone"/>
+    </LinearLayout>
 
     <EditText
         android:id="@+id/etWeight"
         android:layout_width="0dp"
-        android:textColorHint="#AAAAAA"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:hint="kg"
+        android:textColorHint="#AAAAAA"
+        android:textColor="@color/white"
         android:inputType="numberDecimal"
-        android:textAlignment="center" />
+        android:textAlignment="center"
+        android:backgroundTint="@color/cp_neon_cyan"/>
 
     <EditText
         android:id="@+id/etReps"
         android:layout_width="0dp"
-        android:textColorHint="#AAAAAA"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:hint="tekrar"
+        android:textColorHint="#AAAAAA"
+        android:textColor="@color/white"
         android:inputType="number"
-        android:textAlignment="center" />
+        android:textAlignment="center"
+        android:backgroundTint="@color/cp_neon_cyan"/>
+
     <ImageButton
         android:id="@+id/btnAddSet"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:src="@android:drawable/ic_input_add"
         android:backgroundTint="@color/cp_neon_cyan"
-        app:tint="@color/cp_black" />
+        app:tint="@color/cp_black"/>
+
 </LinearLayout>

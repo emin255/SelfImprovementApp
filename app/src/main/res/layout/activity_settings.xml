@@ -1,88 +1,207 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/cp_black"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=">_ SYSTEM_CONFIGURATION"
-        android:textColor="@color/cp_neon_yellow"
-        android:fontFamily="@font/orbitron_bold"
-        android:textSize="20sp"
-        android:layout_marginBottom="24dp"/>
-
-    <EditText android:id="@+id/etWeight" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColorHint="#AAAAAA"
-        android:hint="Ağırlık (kg)" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
-
-        android:inputType="numberDecimal" android:layout_marginBottom="12dp" />
-
-    <EditText android:id="@+id/etHeight" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColorHint="#AAAAAA"
-        android:hint="Boy (cm)" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
-        android:inputType="number" android:layout_marginBottom="12dp" />
-
-    <EditText android:id="@+id/etAge" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColorHint="#AAAAAA"
-        android:hint="Yaş" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_cyan"
-        android:inputType="number" android:layout_marginBottom="12dp" />
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=">_ SELECT_OBJECTIVE"
-        android:textColor="@color/white" />
-
-    <RadioGroup
-        android:id="@+id/rgGoal"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <RadioButton
-            android:id="@+id/rbBulk"
-            android:layout_width="0dp"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="BULK"
-            android:textColor="@color/white" />
+            android:text=">_ SYSTEM_CONFIGURATION"
+            android:textColor="@color/cp_neon_yellow"
+            android:fontFamily="@font/orbitron_bold"
+            android:textSize="20sp"
+            android:layout_marginBottom="20dp"/>
 
-        <RadioButton
-            android:id="@+id/rbCut"
-            android:layout_width="0dp"
+        <!-- PROFILE INPUTS CARD -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="CUT"
-            android:textColor="@color/white" />
+            app:cardBackgroundColor="@color/cp_gray_dark"
+            app:cardCornerRadius="0dp"
+            app:strokeColor="@color/cp_neon_cyan"
+            app:strokeWidth="1dp"
+            android:layout_marginBottom="12dp">
 
-        <RadioButton
-            android:id="@+id/rbMain"
-            android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=">_ BIOMETRIC_DATA"
+                    android:textColor="@color/cp_neon_cyan"
+                    android:fontFamily="@font/orbitron_bold"
+                    android:textSize="11sp"
+                    android:layout_marginBottom="12dp"/>
+
+                <EditText
+                    android:id="@+id/etWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Ağırlık (kg)"
+                    android:textColor="@color/white"
+                    android:textColorHint="#888888"
+                    android:backgroundTint="@color/cp_neon_cyan"
+                    android:fontFamily="monospace"
+                    android:inputType="numberDecimal"
+                    android:layout_marginBottom="12dp"/>
+
+                <EditText
+                    android:id="@+id/etHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Boy (cm)"
+                    android:textColor="@color/white"
+                    android:textColorHint="#888888"
+                    android:backgroundTint="@color/cp_neon_cyan"
+                    android:fontFamily="monospace"
+                    android:inputType="number"
+                    android:layout_marginBottom="12dp"/>
+
+                <EditText
+                    android:id="@+id/etAge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Yaş"
+                    android:textColor="@color/white"
+                    android:textColorHint="#888888"
+                    android:backgroundTint="@color/cp_neon_cyan"
+                    android:fontFamily="monospace"
+                    android:inputType="number"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- OBJECTIVE CARD -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="MAINTENANCE"
-            android:textColor="@color/white" />
-    </RadioGroup>
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="MANUAL_CALORIE_OFFSET (Senin ekstran)"
-        android:textColor="@color/cp_gray_light"
-        android:textSize="12sp" />
+            app:cardBackgroundColor="@color/cp_gray_dark"
+            app:cardCornerRadius="0dp"
+            app:strokeColor="@color/cp_neon_yellow"
+            app:strokeWidth="1dp"
+            android:layout_marginBottom="12dp">
 
-    <EditText android:id="@+id/etOffset" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColorHint="#AAAAAA"
-        android:hint="Örn: 300 veya 500" android:textColor="@color/white" android:backgroundTint="@color/cp_neon_yellow"
-        android:inputType="number" android:layout_marginBottom="24dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-    <Button
-        android:id="@+id/btnSaveProfile"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="UPDATE_CORE_SYSTEM"
-        android:backgroundTint="@color/cp_neon_yellow"
-        android:textColor="@color/cp_black"
-        android:fontFamily="@font/orbitron_bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=">_ SELECT_OBJECTIVE"
+                    android:textColor="@color/cp_neon_yellow"
+                    android:fontFamily="@font/orbitron_bold"
+                    android:textSize="11sp"
+                    android:layout_marginBottom="12dp"/>
 
-</LinearLayout>
+                <RadioGroup
+                    android:id="@+id/rgGoal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbBulk"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="BULK"
+                        android:textColor="@color/white"
+                        android:fontFamily="monospace"/>
+
+                    <RadioButton
+                        android:id="@+id/rbCut"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="CUT"
+                        android:textColor="@color/white"
+                        android:fontFamily="monospace"/>
+
+                    <RadioButton
+                        android:id="@+id/rbMain"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="MAINTENANCE"
+                        android:textColor="@color/white"
+                        android:fontFamily="monospace"/>
+                </RadioGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- CALORIE OFFSET CARD -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/cp_gray_dark"
+            app:cardCornerRadius="0dp"
+            app:strokeColor="@color/cp_neon_pink"
+            app:strokeWidth="1dp"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=">_ MANUAL_CALORIE_OFFSET"
+                    android:textColor="@color/cp_neon_pink"
+                    android:fontFamily="@font/orbitron_bold"
+                    android:textSize="11sp"
+                    android:layout_marginBottom="4dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ekstra kalori hedefiniz (Örn: 300 veya 500)"
+                    android:textColor="@color/cp_gray_light"
+                    android:fontFamily="monospace"
+                    android:textSize="11sp"
+                    android:layout_marginBottom="10dp"/>
+
+                <EditText
+                    android:id="@+id/etOffset"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Örn: 300 veya 500"
+                    android:textColor="@color/white"
+                    android:textColorHint="#888888"
+                    android:backgroundTint="@color/cp_neon_yellow"
+                    android:fontFamily="monospace"
+                    android:inputType="number"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/btnSaveProfile"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="UPDATE_CORE_SYSTEM"
+            android:backgroundTint="@color/cp_neon_yellow"
+            android:textColor="@color/cp_black"
+            android:fontFamily="@font/orbitron_bold"
+            android:textSize="13sp"
+            android:letterSpacing="0.05"
+            app:cornerRadius="0dp"/>
+
+    </LinearLayout>
+</ScrollView>
